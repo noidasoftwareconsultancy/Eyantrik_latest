@@ -2,11 +2,11 @@
 
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { 
-  MessageSquare, 
-  FileText, 
-  Cog, 
-  TestTube, 
+import {
+  MessageSquare,
+  FileText,
+  Cog,
+  TestTube,
   Rocket,
   CheckCircle,
   ArrowRight
@@ -66,7 +66,7 @@ const ProcessSteps = () => {
             Our Proven 5-Step Process
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            From concept to completion, we follow a structured approach that ensures quality, 
+            From concept to completion, we follow a structured approach that ensures quality,
             transparency, and timely delivery of your engineering projects.
           </p>
         </motion.div>
@@ -75,7 +75,7 @@ const ProcessSteps = () => {
         <div className="relative">
           {/* Connection Line */}
           <div className="hidden lg:block absolute top-20 left-0 right-0 h-0.5 bg-gradient-to-r from-primary-200 via-primary-400 to-primary-200"></div>
-          
+
           <div className="grid lg:grid-cols-3 gap-8">
             {steps.map((step, index) => (
               <motion.div

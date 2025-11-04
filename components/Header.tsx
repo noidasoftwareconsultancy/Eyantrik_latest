@@ -8,7 +8,7 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
-  const dropdownRef = useRef<HTMLDivElement>(null)
+  const headerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -21,13 +21,26 @@ const Header = () => {
   // Handle click outside dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setActiveDropdown(null)
       }
     }
 
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  // Close dropdown on escape key
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveDropdown(null)
+        setIsMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('keydown', handleEscape)
+    return () => document.removeEventListener('keydown', handleEscape)
   }, [])
 
   const navigation = [
@@ -123,6 +136,12 @@ const Header = () => {
     setActiveDropdown(activeDropdown === name ? null : name)
   }
 
+  // Close mobile menu when clicking on a link
+  const handleLinkClick = () => {
+    setIsMenuOpen(false)
+    setActiveDropdown(null)
+  }
+
   return (
     <>
       {/* Top Bar with Trust Signals */}
@@ -147,9 +166,12 @@ const Header = () => {
         </div>
       </div> */}
 
-      <header className={`fixed w-full z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-lg' : 'bg-white/90 backdrop-blur-sm'
-      }`}>
+      <header 
+        ref={headerRef}
+        className={`fixed w-full z-50 transition-all duration-300 ${
+          isScrolled ? 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-lg' : 'bg-white/90 backdrop-blur-sm'
+        }`}
+      >
         <nav className="container-custom">
           <div className="flex justify-between items-center py-4">
             {/* Enhanced Logo */}
@@ -170,27 +192,35 @@ const Header = () => {
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center space-x-6">
             {navigation.map((item) => (
-              <div key={item.name} className="relative group" ref={item.dropdown ? dropdownRef : null}>
+              <div key={item.name} className="relative group">
                 {item.dropdown ? (
                   <div>
                     <button
-                      className="flex items-center text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-200"
+                      className="flex items-center text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-200 py-2"
                       onMouseEnter={() => setActiveDropdown(item.name)}
-                      onClick={() => setActiveDropdown(activeDropdown === item.name ? null : item.name)}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        setActiveDropdown(activeDropdown === item.name ? null : item.name)
+                      }}
+                      type="button"
                     >
                       {item.name}
-                      <ChevronDown className="ml-1 w-4 h-4" />
+                      <ChevronDown className={`ml-1 w-4 h-4 transition-transform duration-200 ${
+                        activeDropdown === item.name ? 'rotate-180' : ''
+                      }`} />
                     </button>
                     
                     {/* Dropdown Menu */}
                     {activeDropdown === item.name && (
                       <div
-                        className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 w-[800px] max-w-[90vw] bg-white dark:bg-gray-800 shadow-2xl rounded-2xl border border-gray-100 dark:border-gray-700 z-50"
+                        className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 w-[800px] max-w-[90vw] bg-white dark:bg-gray-800 shadow-2xl rounded-2xl border border-gray-100 dark:border-gray-700 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
                         style={{
                           left: 'clamp(-400px, 50%, calc(100vw - 800px))',
                           transform: 'translateX(-50%)'
                         }}
                         onMouseLeave={() => setActiveDropdown(null)}
+                        onClick={(e) => e.stopPropagation()}
                       >
                         <div className="p-8">
                           <div className="grid grid-cols-3 gap-8">
@@ -205,7 +235,8 @@ const Header = () => {
                                     <li key={subIndex}>
                                       <Link
                                         href={subItem.href}
-                                        className="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-200 block py-2 px-3 rounded-lg hover:bg-primary-50 dark:hover:bg-gray-700 group flex items-center"
+                                        className="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-200 flex items-center py-2 px-3 rounded-lg hover:bg-primary-50 dark:hover:bg-gray-700 group"
+                                        onClick={() => setActiveDropdown(null)}
                                       >
                                         <span>{subItem.name}</span>
                                         <ArrowRight className="ml-auto w-4 h-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
@@ -232,6 +263,7 @@ const Header = () => {
                                 <Link 
                                   href="/contact" 
                                   className="btn-primary text-sm px-4 py-2 whitespace-nowrap"
+                                  onClick={() => setActiveDropdown(null)}
                                 >
                                   Talk to Expert
                                 </Link>
@@ -294,27 +326,32 @@ const Header = () => {
                   {item.dropdown ? (
                     <div>
                       <button
-                        onClick={() => handleDropdownToggle(item.name)}
-                        className="flex items-center justify-between w-full px-3 py-2 text-gray-700 hover:text-primary-600 font-medium"
+                        onClick={(e) => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          handleDropdownToggle(item.name)
+                        }}
+                        className="flex items-center justify-between w-full px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-200"
+                        type="button"
                       >
                         {item.name}
-                        <ChevronDown className={`w-4 h-4 transition-transform ${
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${
                           activeDropdown === item.name ? 'rotate-180' : ''
                         }`} />
                       </button>
                       {activeDropdown === item.name && (
-                        <div className="pl-6 space-y-1">
+                        <div className="pl-6 space-y-1 animate-in slide-in-from-top-2 duration-200">
                           {item.dropdown.map((category, categoryIndex) => (
                             <div key={categoryIndex} className="py-2">
-                              <h4 className="text-sm font-semibold text-primary-600 mb-2">
+                              <h4 className="text-sm font-semibold text-primary-600 dark:text-primary-400 mb-2">
                                 {category.category}
                               </h4>
                               {category.items.map((subItem, subIndex) => (
                                 <Link
                                   key={subIndex}
                                   href={subItem.href}
-                                  className="block px-3 py-1 text-sm text-gray-600 hover:text-primary-600"
-                                  onClick={() => setIsMenuOpen(false)}
+                                  className="block px-3 py-1 text-sm text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-200"
+                                  onClick={handleLinkClick}
                                 >
                                   {subItem.name}
                                 </Link>
@@ -327,8 +364,8 @@ const Header = () => {
                   ) : (
                     <Link
                       href={item.href}
-                      className="block px-3 py-2 text-gray-700 hover:text-primary-600 font-medium"
-                      onClick={() => setIsMenuOpen(false)}
+                      className="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-200"
+                      onClick={handleLinkClick}
                     >
                       {item.name}
                     </Link>
