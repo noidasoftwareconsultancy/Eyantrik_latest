@@ -76,7 +76,7 @@ const ProcessSteps = () => {
           {/* Connection Line */}
           <div className="hidden lg:block absolute top-20 left-0 right-0 h-0.5 bg-gradient-to-r from-primary-200 via-primary-400 to-primary-200"></div>
           
-          <div className="grid lg:grid-cols-5 gap-8">
+          <div className="grid lg:grid-cols-3 gap-8">
             {steps.map((step, index) => (
               <motion.div
                 key={index}
@@ -127,11 +127,11 @@ const ProcessSteps = () => {
                 </div>
 
                 {/* Arrow for mobile */}
-                {index < steps.length - 1 && (
+                {/* {index < steps.length - 1 && (
                   <div className="lg:hidden flex justify-center mt-4 mb-4">
                     <ArrowRight className="w-6 h-6 text-primary-400" />
                   </div>
-                )}
+                )} */}
               </motion.div>
             ))}
           </div>
