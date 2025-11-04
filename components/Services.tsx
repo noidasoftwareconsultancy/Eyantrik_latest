@@ -129,15 +129,7 @@ const Services = () => {
                   ))}
                 </ul>
 
-                {/* Timeline and Pricing */}
-                <div className="flex justify-between items-center mb-6 text-sm">
-                  <div className="bg-primary-50 text-primary-700 px-3 py-1 rounded-full font-medium">
-                    {service.timeline}
-                  </div>
-                  <div className="text-gray-900 font-semibold">
-                    {service.startingPrice}
-                  </div>
-                </div>
+
 
                 {/* CTA */}
                 {/* <Link href="/quote" className="group/btn w-full bg-gray-50 hover:bg-primary-600 hover:text-white text-primary-600 font-semibold py-3 px-4 rounded-lg transition-all duration-300 flex items-center justify-center">
